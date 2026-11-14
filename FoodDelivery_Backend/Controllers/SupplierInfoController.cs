@@ -360,44 +360,44 @@ namespace FoodDelivery_Backend.Controllers
 
         }
 
-        [HttpGet]
-        [ActionName("GetAllSupplierInfoByFoodType")]
+        //[HttpGet]
+        //[ActionName("GetAllSupplierInfoByFoodType")]
 
-        public async Task<IHttpActionResult> GetAllSupplierInfoByFoodType(string food_type_code)
-        {
-            try
-            {
-                var query = await db_obj.VU_Supplier_FoodType_Info.Where(t => (t.food_type_code == food_type_code) && (t.supplier_status != "Inactive")).Select(t => new SupplierFoodTypeInfo
-                {
-                    supplier_id = t.supplier_id,
-                    supplier_name = t.supplier_name,
-                    supplier_status = t.supplier_status,
-                    food_type = t.food_type
+        //public async Task<IHttpActionResult> GetAllSupplierInfoByFoodType(string food_type_code)
+        //{
+        //    try
+        //    {
+        //        var query = await db_obj.VU_Supplier_FoodType_Info.Where(t => (t.food_type_code == food_type_code) && (t.supplier_status != "Inactive")).Select(t => new SupplierFoodTypeInfo
+        //        {
+        //            supplier_id = t.supplier_id,
+        //            supplier_name = t.supplier_name,
+        //            supplier_status = t.supplier_status,
+        //            food_type = t.food_type
 
-                }).ToListAsync();
-                if (query != null)
-                {
+        //        }).ToListAsync();
+        //        if (query != null)
+        //        {
 
-                    return Ok(query);
-                }
-                else
-                {
-                    return BadRequest("No Supplier Found for this Food Type!!");
-                }
-            }
-            catch (Exception e)
-            {
-                return Content(HttpStatusCode.BadRequest, new ErrorResponse()
-                {
-                    stackTrace = e.StackTrace,
-                    originalExceptionMessage = e.Message,
-                    message = "Exception Occured",
-                    innerException = e.InnerException.ToString()
-                });
+        //            return Ok(query);
+        //        }
+        //        else
+        //        {
+        //            return BadRequest("No Supplier Found for this Food Type!!");
+        //        }
+        //    }
+        //    catch (Exception e)
+        //    {
+        //        return Content(HttpStatusCode.BadRequest, new ErrorResponse()
+        //        {
+        //            stackTrace = e.StackTrace,
+        //            originalExceptionMessage = e.Message,
+        //            message = "Exception Occured",
+        //            innerException = e.InnerException.ToString()
+        //        });
 
-            }
+        //    }
 
-        }
+        //}
 
     }
 }
