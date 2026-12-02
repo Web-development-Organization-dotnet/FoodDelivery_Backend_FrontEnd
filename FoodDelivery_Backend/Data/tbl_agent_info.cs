@@ -17,6 +17,7 @@ namespace FoodDelivery_Backend.Data
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2214:DoNotCallOverridableMethodsInConstructors")]
         public tbl_agent_info()
         {
+            this.tbl_agent_wallet = new HashSet<tbl_agent_wallet>();
             this.tbl_delivery_info = new HashSet<tbl_delivery_info>();
             this.tbl_order_info = new HashSet<tbl_order_info>();
             this.tbl_transaction_info = new HashSet<tbl_transaction_info>();
@@ -34,6 +35,8 @@ namespace FoodDelivery_Backend.Data
         public string agent_img { get; set; }
     
         public virtual tbl_agent_category tbl_agent_category { get; set; }
+        [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
+        public virtual ICollection<tbl_agent_wallet> tbl_agent_wallet { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]
         public virtual ICollection<tbl_delivery_info> tbl_delivery_info { get; set; }
         [System.Diagnostics.CodeAnalysis.SuppressMessage("Microsoft.Usage", "CA2227:CollectionPropertiesShouldBeReadOnly")]

@@ -1,23 +1,22 @@
-import { Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
-import { BasicFormComponent } from './basic-form/basic-form.component';
-import { RegisterFormComponent } from './register-form/register-form.component';
-import { HelpcontactComponent } from './helpcontact/helpcontact.component';
+import { Component} from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router, RouterOutlet } from '@angular/router';
+import { CommonModule } from '@angular/common';
+import { NgxSpinnerModule } from 'ngx-spinner';
 
 @Component({
   selector: 'app-root',
   standalone: true,
   imports: [
+    CommonModule,
     RouterOutlet,
-    FormsModule,
-    BasicFormComponent,
-    RegisterFormComponent,
-    HelpcontactComponent
-  ],
+    NgxSpinnerModule
+],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent {
-  title = 'Frontend-App';
-}
+  isLoading =false;
+  title = 'TEST-CRUD'; 
+ }
+

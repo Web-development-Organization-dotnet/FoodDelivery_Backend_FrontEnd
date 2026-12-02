@@ -1,6 +1,7 @@
 ﻿using FoodDelivery_Backend.Data;
 using FoodDelivery_Backend.Models;
 using FoodDelivery_Backend.Models.Common;
+using FoodDelivery_Backend.Models.ResponseModel;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -18,7 +19,7 @@ namespace FoodDelivery_Backend.Controllers
 
         [HttpPost]
         [ActionName("RegisterSupplierType")]
-        public async Task<IHttpActionResult> InsertSupplierType([FromBody] SupplierType val)
+        public async Task<GenericResponse> InsertSupplierType([FromBody] SupplierType val)
         {
             try
             {
@@ -34,25 +35,31 @@ namespace FoodDelivery_Backend.Controllers
                     };
                     db_obj.tbl_supplier_type.Add(model);
                     db_obj.SaveChanges();
+                    return new GenericResponse()
+                    {
+                        message = "Supplier Type Successfully Registered!!",
+                        Status="Success"
+                    };
 
-                    return Ok("Supplier Type Successfully Registered!!");
                 }
                 else
                 {
-                    return BadRequest("Supplier Type Not Registered!!");
+                    return new GenericResponse()
+                    {
+                        message = "Supplier Type Registered Failed!!",
+                        Status = "Failed"
+                    };
                 }
 
 
             }
             catch (Exception e)
             {
-                return Content(HttpStatusCode.BadRequest, new ErrorResponse()
+                return new GenericResponse()
                 {
-                    stackTrace = e.StackTrace,
-                    originalExceptionMessage = e.Message,
-                    message = "Exception Occured",
-                    innerException = e.InnerException.ToString()
-                });
+                    message=e.Message + e.StackTrace,
+                    Status="Failed"
+                };
 
             }
 
@@ -62,7 +69,7 @@ namespace FoodDelivery_Backend.Controllers
         [HttpPut]
         [ActionName("UpdateSupplierType")]
 
-        public async Task<IHttpActionResult> UpdateSupplierType([FromBody] SupplierType val)
+        public async Task<GenericResponse> UpdateSupplierType([FromBody] SupplierType val)
         {
             try
             {
@@ -74,23 +81,40 @@ namespace FoodDelivery_Backend.Controllers
 
                     db_obj.SaveChanges();
 
-                    return Ok("Supplier Type Successfully Updated!!");
+                    // return Ok("Supplier Type Successfully Updated!!");
+
+                    return new GenericResponse()
+                    {
+                        message = "Supplier Type Successfully Updated!!",
+                        Status = "Success"
+                    };
+
                 }
                 else
                 {
-                    return BadRequest("Supplier Type Not Updated!!");
+                    //return BadRequest("Supplier Type Not Updated!!");
+
+                    return new GenericResponse()
+                    {
+                        message = "Supplier Type Updation Failed!!",
+                        Status = "Failed"
+                    };
                 }
             }
             catch (Exception e)
             {
-                return Content(HttpStatusCode.BadRequest, new ErrorResponse()
+                //return Content(HttpStatusCode.BadRequest, new ErrorResponse()
+                //{
+                //    stackTrace = e.StackTrace,
+                //    originalExceptionMessage = e.Message,
+                //    message = "Exception Occured",
+                //    innerException = e.InnerException.ToString()
+                //});
+                return new GenericResponse()
                 {
-                    stackTrace = e.StackTrace,
-                    originalExceptionMessage = e.Message,
-                    message = "Exception Occured",
-                    innerException = e.InnerException.ToString()
-                });
-
+                    message = "Supplier Type Updation Failed!!" + e.Message.ToString(),
+                    Status = "Success"
+                };
             }
 
         }
@@ -136,5 +160,48 @@ namespace FoodDelivery_Backend.Controllers
             }
 
         }
+
+        [HttpGet]
+        [ActionName("GetAllSupplierTypeByID")]
+       // [Route("GetAllSupplierTypeByID/{id}")]
+
+        public async Task<IHttpActionResult> GetAllSupplierTypebyID(String id)
+        {
+            try
+            {
+                var query = await db_obj.tbl_supplier_type.Where(a => a.supplier_type == id).FirstOrDefaultAsync();
+                if (query != null)
+                {
+
+                        var subModel = new SupplierType()
+                        {
+                            supplier_type = query.supplier_type,
+                            description = query.description,
+                            yearly_turnover = query.yearly_turnover ?? 0
+                        };
+                       
+                    
+                    return Ok(subModel);
+                }
+                else
+                {
+                    return BadRequest("Supplier Type not Found!!");
+                }
+            }
+            catch (Exception e)
+            {
+                return Content(HttpStatusCode.BadRequest, new ErrorResponse()
+                {
+                    stackTrace = e.StackTrace,
+                    originalExceptionMessage = e.Message,
+                    message = "Exception Occured",
+                    innerException = e.InnerException.ToString()
+                });
+
+            }
+
+        }
+
+
     }
 }
