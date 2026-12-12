@@ -1,0 +1,362 @@
+<div class="kanban-container">
+  <div
+    class="toast-container"
+    *ngIf="toastMessage"
+    [class.toast-error]="toastType === 'error'"
+    role="status"
+    [attr.aria-live]="toastType === 'error' ? 'assertive' : 'polite'">
+    <span class="toast-icon" aria-hidden="true">
+      <svg *ngIf="toastType === 'success'" viewBox="0 0 24 24">
+        <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path>
+      </svg>
+      <svg *ngIf="toastType === 'error'" viewBox="0 0 24 24">
+        <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1 15h-2v-2h2v2Zm0-4h-2V7h2v6Z"></path>
+      </svg>
+    </span>
+    <div class="toast-copy">
+      <strong>{{ toastType === 'error' ? 'Action needed' : 'Success' }}</strong>
+      <span>{{ toastMessage }}</span>
+    </div>
+    <button type="button" class="toast-dismiss" (click)="dismissToast()"
+      aria-label="Dismiss notification">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m18.3 5.7-1.4-1.4L12 9.2 7.1 4.3 5.7 5.7l4.9 4.9-4.9 4.9 1.4 1.4 4.9-4.9 4.9 4.9 1.4-1.4-4.9-4.9z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <header class="board-page-header">
+    <div class="board-heading">
+      <span class="board-heading-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M4 4h7v7H4V4Zm9 0h7v4h-7V4Zm0 6h7v10h-7V10ZM4 13h7v7H4v-7Z"></path>
+        </svg>
+      </span>
+      <div>
+        <span class="board-eyebrow">CLASSROOM WORKSPACE</span>
+        <h1>SAT Class Activity</h1>
+        <p>Organize assignments, track progress, and keep class discussions together.</p>
+      </div>
+    </div>
+
+    <div class="board-header-actions">
+      <div class="board-user-field">
+        <label for="kanban-board-user">Viewing as</label>
+        <select
+          id="kanban-board-user"
+          class="form-select user-select"
+          [(ngModel)]="selectedUserId"
+          (change)="onUserChange()"
+          [disabled]="loading"
+          aria-label="Select Kanban user">
+          <option [ngValue]="null" disabled>Select user</option>
+          <option *ngFor="let user of users" [ngValue]="user.user_id">
+            {{ user.user_name }}
+          </option>
+        </select>
+      </div>
+
+      <button
+        type="button"
+        class="btn btn-primary add-task-button"
+        (click)="openCreateTaskModal()"
+        [disabled]="loading || !selectedUserId">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2Z"></path>
+        </svg>
+        <span>New task</span>
+      </button>
+    </div>
+  </header>
+
+  <div *ngIf="loading" class="text-center py-5">
+    Loading...
+  </div>
+
+  <div *ngIf="!loading" class="row g-3">
+    <div class="col-md-4" *ngFor="let status of statuses">
+      <div
+        class="kanban-column"
+        [class.drag-over]="dragOverStatus === status"
+        (dragover)="onColumnDragOver($event, status)"
+        (drop)="onTaskDrop($event, status)">
+        <div class="column-header d-flex justify-content-between align-items-center">
+          <h5>
+            <span
+              class="status-dot"
+              [class.todo-dot]="status === 'Todo'"
+              [class.progress-dot]="status === 'InProgress'"
+              [class.done-dot]="status === 'Done'">
+            </span>
+            {{ status === 'InProgress' ? 'In Progress' : status }}
+          </h5>
+          <span class="task-count">{{ getTasksByStatus(status).length }}</span>
+        </div>
+
+        <div class="task-list">
+          <div
+            class="task-card"
+            *ngFor="let task of getTasksByStatus(status)"
+            [class.dragging]="draggedTaskId === task.task_id"
+            [class.task-done]="task.status === 'Done'"
+            draggable="true"
+            role="button"
+            tabindex="0"
+            (click)="openTaskDetails(task)"
+            (keydown.enter)="openTaskDetails(task)"
+            (keydown.space)="$event.preventDefault(); openTaskDetails(task)"
+            (dragstart)="onTaskDragStart($event, task)"
+            (dragend)="onTaskDragEnd()">
+            <div class="task-card-header">
+              <span
+                class="priority-badge"
+                [class.priority-low]="task.priority === 'Low'"
+                [class.priority-medium]="task.priority === 'Medium'"
+                [class.priority-high]="task.priority === 'High'">
+                {{ task.priority }}
+              </span>
+              <span class="task-due-date" *ngIf="task.due_date">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 2v2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7Zm12 17H5V9h14v10Z"></path>
+                </svg>
+                <span>{{ task.due_date | date:'mediumDate' }}</span>
+              </span>
+            </div>
+
+            <h6 class="task-title">{{ task.title }}</h6>
+            <p class="task-description" *ngIf="task.description">
+              {{ task.description }}
+            </p>
+
+            <div class="task-card-footer">
+              <div class="task-assignee" [attr.title]="'Assigned to ' + task.assigned_to_name">
+                <span class="assignee-avatar" aria-hidden="true">
+                  {{ getUserInitials(task.assigned_to_name) }}
+                </span>
+                <div class="assignee-control">
+                  <span class="assignee-caption">Assigned to</span>
+                  <select
+                    *ngIf="selectedUserId === task.created_by; else assigneeName"
+                    class="assignee-select"
+                    [ngModel]="task.assigned_to"
+                    (ngModelChange)="changeTaskAssignee(task, $event)"
+                    (click)="$event.stopPropagation()"
+                    (keydown)="$event.stopPropagation()"
+                    [disabled]="isAssigneeUpdating(task.task_id)"
+                    [attr.aria-label]="'Assignee for ' + task.title">
+                    <option *ngFor="let user of users" [ngValue]="user.user_id">
+                      {{ user.user_name }}
+                    </option>
+                  </select>
+                  <ng-template #assigneeName>
+                    <span class="assignee-name">{{ task.assigned_to_name }}</span>
+                  </ng-template>
+                </div>
+              </div>
+
+              <div class="task-card-actions">
+              <select
+                class="task-status-select"
+                [ngModel]="task.status"
+                [class.status-todo]="task.status === 'Todo'"
+                [class.status-progress]="task.status === 'InProgress'"
+                [class.status-done]="task.status === 'Done'"
+                (ngModelChange)="changeTaskStatus(task, $event)"
+                (click)="$event.stopPropagation()"
+                (keydown)="$event.stopPropagation()"
+                [attr.aria-label]="'Status for ' + task.title">
+                <option *ngFor="let taskStatus of statuses" [value]="taskStatus">
+                  {{ taskStatus === 'InProgress' ? 'In Progress' : taskStatus }}
+                </option>
+              </select>
+
+                <button type="button" class="task-action-button"
+                  *ngIf="selectedUserId === task.created_by"
+                  title="Edit task"
+                  [attr.aria-label]="'Edit ' + task.title"
+                  (click)="$event.stopPropagation(); openEditTaskModal(task)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m3 17.25 11.06-11.06 3.75 3.75L6.75 21H3v-3.75ZM20.71 5.63a1 1 0 0 0 0-1.42l-2.92-2.92a1 1 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 2.42-1.24Z"></path>
+                  </svg>
+                </button>
+                <button type="button" class="task-action-button delete-action"
+                  *ngIf="selectedUserId === task.created_by"
+                  title="Delete task"
+                  [attr.aria-label]="'Delete ' + task.title"
+                  (click)="$event.stopPropagation(); deleteTask(task)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M6 7h12l-1 14H7L6 7Zm3-4h6l1 2h4v2H4V5h4l1-2Z"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="empty-column" *ngIf="getTasksByStatus(status).length === 0">
+            No tasks
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" tabindex="-1" [class.d-block]="showTaskDetails"
+  [style.background]="'rgba(0,0,0,0.5)'" *ngIf="showTaskDetails && selectedTask">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content task-details-modal">
+      <div class="modal-header">
+        <div>
+          <h5 class="modal-title">{{ selectedTask.title }}</h5>
+          <div class="task-detail-meta">
+            {{ selectedTask.status === 'InProgress' ? 'In Progress' : selectedTask.status }}
+            <span aria-hidden="true">·</span>
+            {{ selectedTask.priority }} priority
+          </div>
+        </div>
+        <button type="button" class="btn-close" (click)="closeTaskDetails()"
+          aria-label="Close task details"></button>
+      </div>
+
+      <div class="modal-body">
+        <p class="task-detail-description" *ngIf="selectedTask.description">
+          {{ selectedTask.description }}
+        </p>
+        <p class="text-muted" *ngIf="!selectedTask.description">No description.</p>
+
+        <div *ngIf="detailLoading" class="text-center py-3">Loading task activity...</div>
+
+        <section class="task-activity-section" aria-labelledby="task-history-heading">
+          <h6 id="task-history-heading">History</h6>
+          <ol class="task-history-list" *ngIf="taskHistory.length; else noTaskHistory">
+            <li *ngFor="let item of taskHistory">
+              <div>
+                <strong>{{ item.action }}</strong>
+                <span *ngIf="item.action === 'Status changed'">
+                  from {{ item.old_status === 'InProgress' ? 'In Progress' : item.old_status }}
+                  to {{ item.new_status === 'InProgress' ? 'In Progress' : item.new_status }}
+                </span>
+                <div class="text-muted small">
+                  {{ item.user_name }} · {{ item.created_date | date:'medium' }}
+                </div>
+              </div>
+            </li>
+          </ol>
+          <ng-template #noTaskHistory>
+            <p class="text-muted small" *ngIf="!detailLoading">No history yet.</p>
+          </ng-template>
+        </section>
+
+        <section class="task-activity-section" aria-labelledby="task-comments-heading">
+          <h6 id="task-comments-heading">Comments</h6>
+          <div class="chat-thread" *ngIf="taskComments.length; else noTaskComments">
+            <article
+              class="chat-message"
+              *ngFor="let comment of taskComments"
+              [class.chat-message-own]="comment.user_id === selectedUserId">
+              <span class="chat-avatar" aria-hidden="true">
+                {{ getUserInitials(comment.user_name) }}
+              </span>
+              <div class="chat-bubble">
+                <div class="chat-message-meta">
+                  <strong>{{ comment.user_name }}</strong>
+                  <time>{{ comment.created_date | date:'short' }}</time>
+                </div>
+                <p>{{ comment.comment }}</p>
+              </div>
+            </article>
+          </div>
+          <ng-template #noTaskComments>
+            <div class="chat-empty" *ngIf="!detailLoading">
+              <span class="chat-empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm-2 11H6v-2h12v2Zm0-4H6V7h12v2Z"></path>
+                </svg>
+              </span>
+              <span>No messages yet. Start the conversation.</span>
+            </div>
+          </ng-template>
+
+          <form class="chat-composer" (ngSubmit)="addComment()">
+            <label class="visually-hidden" for="kanban-comment">Write a message</label>
+            <textarea id="kanban-comment" class="chat-input" rows="2"
+              [(ngModel)]="commentText" name="comment" maxlength="2000"
+              placeholder="Write a message..."></textarea>
+            <button type="submit" class="chat-send-button"
+                [disabled]="savingComment || !commentText.trim()">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 21 23 12 2 3v7l15 2-15 2v7Z"></path>
+              </svg>
+              <span>{{ savingComment ? 'Sending...' : 'Send' }}</span>
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal" tabindex="-1" [class.d-block]="showTaskModal"
+  [style.background]="'rgba(0,0,0,0.5)'" *ngIf="showTaskModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ isEditMode ? 'Edit Task' : 'Add Task' }}</h5>
+        <button type="button" class="btn-close" (click)="closeTaskModal()"
+          aria-label="Close"></button>
+      </div>
+
+      <form (ngSubmit)="saveTask()">
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label" for="kanban-title">Title</label>
+            <input id="kanban-title" class="form-control" [(ngModel)]="taskForm.title"
+              name="title" required maxlength="200">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="kanban-description">Description</label>
+            <textarea id="kanban-description" class="form-control"
+              [(ngModel)]="taskForm.description" name="description" rows="3"></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="kanban-priority">Priority</label>
+            <select id="kanban-priority" class="form-select"
+              [(ngModel)]="taskForm.priority" name="priority">
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="kanban-assignee">Assign to</label>
+            <select id="kanban-assignee" class="form-select"
+              [(ngModel)]="taskForm.assigned_to" name="assigned_to" required>
+              <option *ngFor="let user of users" [ngValue]="user.user_id">
+                {{ user.user_name }}
+              </option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label" for="kanban-due-date">Due Date</label>
+            <input id="kanban-due-date" type="date" class="form-control"
+              [(ngModel)]="taskForm.due_date" name="due_date">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeTaskModal()"
+            [disabled]="saving">
+            Cancel
+          </button>
+          <button type="submit" class="btn btn-primary" [disabled]="saving">
+            {{ saving ? 'Saving...' : 'Save' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

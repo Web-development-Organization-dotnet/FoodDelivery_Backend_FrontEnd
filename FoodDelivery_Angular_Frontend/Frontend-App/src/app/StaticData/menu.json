@@ -5,6 +5,11 @@
     "roles": ["ADMIN", "AGENT", "CUSTOMER","SUPPLIER"]
   },
   {
+    "name": "Kanban Board",
+    "route": "/kanban",
+    "roles": ["ADMIN", "AGENT"]
+  },
+  {
     "name": "My Account",
     "roles": ["ADMIN", "AGENT", "CUSTOMER","SUPPLIER"],
     "route":"/dashboard",

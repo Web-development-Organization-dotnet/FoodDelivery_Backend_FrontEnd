@@ -4,7 +4,7 @@
   <edmx:Runtime>
     <!-- SSDL content -->
     <edmx:StorageModels>
-      <Schema Namespace="Food_Delivery_DbModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+    <Schema Namespace="Food_Delivery_DbModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
         <EntityType Name="tbl_admin_info">
           <Key>
             <PropertyRef Name="emp_id" />
@@ -159,6 +159,53 @@
           <Property Name="trans_id" Type="numeric" Precision="18" Scale="0" />
           <Property Name="order_id" Type="numeric" Precision="18" Scale="0" />
         </EntityType>
+        <EntityType Name="tbl_kanban_task">
+          <Key>
+            <PropertyRef Name="task_id" />
+          </Key>
+          <Property Name="task_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="title" Type="nvarchar" MaxLength="200" Nullable="false" />
+          <Property Name="description" Type="nvarchar(max)" />
+          <Property Name="status" Type="nvarchar" MaxLength="30" Nullable="false" />
+          <Property Name="priority" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="created_by" Type="int" Nullable="false" />
+          <Property Name="assigned_to" Type="int" Nullable="false" />
+          <Property Name="due_date" Type="datetime" />
+          <Property Name="created_date" Type="datetime" Nullable="false" />
+          <Property Name="updated_date" Type="datetime" />
+        </EntityType>
+        <EntityType Name="tbl_kanban_task_comment">
+          <Key>
+            <PropertyRef Name="comment_id" />
+          </Key>
+          <Property Name="comment_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="task_id" Type="int" Nullable="false" />
+          <Property Name="user_id" Type="int" Nullable="false" />
+          <Property Name="comment" Type="nvarchar" MaxLength="2000" Nullable="false" />
+          <Property Name="created_date" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_kanban_task_history">
+          <Key>
+            <PropertyRef Name="history_id" />
+          </Key>
+          <Property Name="history_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="task_id" Type="int" Nullable="false" />
+          <Property Name="user_id" Type="int" Nullable="false" />
+          <Property Name="action" Type="nvarchar" MaxLength="50" Nullable="false" />
+          <Property Name="old_status" Type="nvarchar" MaxLength="30" />
+          <Property Name="new_status" Type="nvarchar" MaxLength="30" />
+          <Property Name="created_date" Type="datetime" Nullable="false" />
+        </EntityType>
+        <EntityType Name="tbl_kanban_user">
+          <Key>
+            <PropertyRef Name="user_id" />
+          </Key>
+          <Property Name="user_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="user_name" Type="nvarchar" MaxLength="100" Nullable="false" />
+          <Property Name="email" Type="nvarchar" MaxLength="150" />
+          <Property Name="status" Type="nvarchar" MaxLength="20" Nullable="false" />
+          <Property Name="created_date" Type="datetime" Nullable="false" />
+        </EntityType>
         <EntityType Name="tbl_order_breakup">
           <Key>
             <PropertyRef Name="slno" />
@@ -251,6 +298,82 @@
           <Property Name="trans_status" Type="varchar" MaxLength="50" />
           <Property Name="trans_remarks" Type="varchar(max)" />
         </EntityType>
+        <Association Name="FK_KanbanTask_AssignedTo">
+          <End Role="tbl_kanban_user" Type="Self.tbl_kanban_user" Multiplicity="1" />
+          <End Role="tbl_kanban_task" Type="Self.tbl_kanban_task" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task">
+              <PropertyRef Name="assigned_to" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTask_CreatedBy">
+          <End Role="tbl_kanban_user" Type="Self.tbl_kanban_user" Multiplicity="1" />
+          <End Role="tbl_kanban_task" Type="Self.tbl_kanban_task" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task">
+              <PropertyRef Name="created_by" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTaskComment_Task">
+          <End Role="tbl_kanban_task" Type="Self.tbl_kanban_task" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="tbl_kanban_task_comment" Type="Self.tbl_kanban_task_comment" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_task">
+              <PropertyRef Name="task_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_comment">
+              <PropertyRef Name="task_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTaskComment_User">
+          <End Role="tbl_kanban_user" Type="Self.tbl_kanban_user" Multiplicity="1" />
+          <End Role="tbl_kanban_task_comment" Type="Self.tbl_kanban_task_comment" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_comment">
+              <PropertyRef Name="user_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTaskHistory_Task">
+          <End Role="tbl_kanban_task" Type="Self.tbl_kanban_task" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="tbl_kanban_task_history" Type="Self.tbl_kanban_task_history" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_task">
+              <PropertyRef Name="task_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_history">
+              <PropertyRef Name="task_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTaskHistory_User">
+          <End Role="tbl_kanban_user" Type="Self.tbl_kanban_user" Multiplicity="1" />
+          <End Role="tbl_kanban_task_history" Type="Self.tbl_kanban_task_history" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_history">
+              <PropertyRef Name="user_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
         <Association Name="FK_tbl_agent_info_tbl_agent_category">
           <End Role="tbl_agent_category" Type="Self.tbl_agent_category" Multiplicity="0..1" />
           <End Role="tbl_agent_info" Type="Self.tbl_agent_info" Multiplicity="*" />
@@ -590,6 +713,10 @@
           <EntitySet Name="tbl_food_info" EntityType="Self.tbl_food_info" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tbl_food_type" EntityType="Self.tbl_food_type" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tbl_issue_info" EntityType="Self.tbl_issue_info" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_kanban_task" EntityType="Self.tbl_kanban_task" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_kanban_task_comment" EntityType="Self.tbl_kanban_task_comment" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_kanban_task_history" EntityType="Self.tbl_kanban_task_history" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="tbl_kanban_user" EntityType="Self.tbl_kanban_user" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tbl_order_breakup" EntityType="Self.tbl_order_breakup" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tbl_order_info" EntityType="Self.tbl_order_info" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tbl_supplier_info" EntityType="Self.tbl_supplier_info" Schema="dbo" store:Type="Tables" />
@@ -597,6 +724,30 @@
           <EntitySet Name="tbl_supplier_type" EntityType="Self.tbl_supplier_type" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tbl_supplier_wallet" EntityType="Self.tbl_supplier_wallet" Schema="dbo" store:Type="Tables" />
           <EntitySet Name="tbl_transaction_info" EntityType="Self.tbl_transaction_info" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_KanbanTask_AssignedTo" Association="Self.FK_KanbanTask_AssignedTo">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTask_CreatedBy" Association="Self.FK_KanbanTask_CreatedBy">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTaskComment_Task" Association="Self.FK_KanbanTaskComment_Task">
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+            <End Role="tbl_kanban_task_comment" EntitySet="tbl_kanban_task_comment" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTaskComment_User" Association="Self.FK_KanbanTaskComment_User">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task_comment" EntitySet="tbl_kanban_task_comment" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTaskHistory_Task" Association="Self.FK_KanbanTaskHistory_Task">
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+            <End Role="tbl_kanban_task_history" EntitySet="tbl_kanban_task_history" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTaskHistory_User" Association="Self.FK_KanbanTaskHistory_User">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task_history" EntitySet="tbl_kanban_task_history" />
+          </AssociationSet>
           <AssociationSet Name="FK_tbl_agent_info_tbl_agent_category" Association="Self.FK_tbl_agent_info_tbl_agent_category">
             <End Role="tbl_agent_category" EntitySet="tbl_agent_category" />
             <End Role="tbl_agent_info" EntitySet="tbl_agent_info" />
@@ -706,8 +857,7 @@
             <End Role="tbl_transaction_info" EntitySet="tbl_transaction_info" />
           </AssociationSet>
         </EntityContainer>
-      </Schema>
-    </edmx:StorageModels>
+      </Schema></edmx:StorageModels>
     <!-- CSDL content -->
     <edmx:ConceptualModels>
       <Schema Namespace="Food_Delivery_DbModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
@@ -1465,7 +1615,170 @@
             <End Role="tbl_supplier_info" EntitySet="tbl_supplier_info" />
             <End Role="tbl_transaction_info" EntitySet="tbl_transaction_info" />
           </AssociationSet>
+          <EntitySet Name="tbl_kanban_task" EntityType="Food_Delivery_DbModel.tbl_kanban_task" />
+          <EntitySet Name="tbl_kanban_user" EntityType="Food_Delivery_DbModel.tbl_kanban_user" />
+          <AssociationSet Name="FK_KanbanTask_AssignedTo" Association="Food_Delivery_DbModel.FK_KanbanTask_AssignedTo">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTask_CreatedBy" Association="Food_Delivery_DbModel.FK_KanbanTask_CreatedBy">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+          </AssociationSet>
+          <EntitySet Name="tbl_kanban_task_comment" EntityType="Food_Delivery_DbModel.tbl_kanban_task_comment" />
+          <AssociationSet Name="FK_KanbanTaskComment_Task" Association="Food_Delivery_DbModel.FK_KanbanTaskComment_Task">
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+            <End Role="tbl_kanban_task_comment" EntitySet="tbl_kanban_task_comment" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTaskComment_User" Association="Food_Delivery_DbModel.FK_KanbanTaskComment_User">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task_comment" EntitySet="tbl_kanban_task_comment" />
+          </AssociationSet>
+          <EntitySet Name="tbl_kanban_task_history" EntityType="Food_Delivery_DbModel.tbl_kanban_task_history" />
+          <AssociationSet Name="FK_KanbanTaskHistory_Task" Association="Food_Delivery_DbModel.FK_KanbanTaskHistory_Task">
+            <End Role="tbl_kanban_task" EntitySet="tbl_kanban_task" />
+            <End Role="tbl_kanban_task_history" EntitySet="tbl_kanban_task_history" />
+          </AssociationSet>
+          <AssociationSet Name="FK_KanbanTaskHistory_User" Association="Food_Delivery_DbModel.FK_KanbanTaskHistory_User">
+            <End Role="tbl_kanban_user" EntitySet="tbl_kanban_user" />
+            <End Role="tbl_kanban_task_history" EntitySet="tbl_kanban_task_history" />
+          </AssociationSet>
         </EntityContainer>
+        <EntityType Name="tbl_kanban_task">
+          <Key>
+            <PropertyRef Name="task_id" />
+          </Key>
+          <Property Name="task_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="title" Type="String" Nullable="false" MaxLength="200" FixedLength="false" Unicode="true" />
+          <Property Name="description" Type="String" MaxLength="Max" FixedLength="false" Unicode="true" />
+          <Property Name="status" Type="String" Nullable="false" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="priority" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="created_by" Type="Int32" Nullable="false" />
+          <Property Name="assigned_to" Type="Int32" Nullable="false" />
+          <Property Name="due_date" Type="DateTime" Precision="3" />
+          <Property Name="created_date" Type="DateTime" Nullable="false" Precision="3" />
+          <Property Name="updated_date" Type="DateTime" Precision="3" />
+          <NavigationProperty Name="tbl_kanban_user" Relationship="Food_Delivery_DbModel.FK_KanbanTask_AssignedTo" FromRole="tbl_kanban_task" ToRole="tbl_kanban_user" />
+          <NavigationProperty Name="tbl_kanban_user1" Relationship="Food_Delivery_DbModel.FK_KanbanTask_CreatedBy" FromRole="tbl_kanban_task" ToRole="tbl_kanban_user" />
+          <NavigationProperty Name="tbl_kanban_task_comment" Relationship="Food_Delivery_DbModel.FK_KanbanTaskComment_Task" FromRole="tbl_kanban_task" ToRole="tbl_kanban_task_comment" />
+          <NavigationProperty Name="tbl_kanban_task_history" Relationship="Food_Delivery_DbModel.FK_KanbanTaskHistory_Task" FromRole="tbl_kanban_task" ToRole="tbl_kanban_task_history" />
+        </EntityType>
+        <EntityType Name="tbl_kanban_user">
+          <Key>
+            <PropertyRef Name="user_id" />
+          </Key>
+          <Property Name="user_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="user_name" Type="String" Nullable="false" MaxLength="100" FixedLength="false" Unicode="true" />
+          <Property Name="email" Type="String" MaxLength="150" FixedLength="false" Unicode="true" />
+          <Property Name="status" Type="String" Nullable="false" MaxLength="20" FixedLength="false" Unicode="true" />
+          <Property Name="created_date" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="tbl_kanban_task" Relationship="Food_Delivery_DbModel.FK_KanbanTask_AssignedTo" FromRole="tbl_kanban_user" ToRole="tbl_kanban_task" />
+          <NavigationProperty Name="tbl_kanban_task1" Relationship="Food_Delivery_DbModel.FK_KanbanTask_CreatedBy" FromRole="tbl_kanban_user" ToRole="tbl_kanban_task" />
+          <NavigationProperty Name="tbl_kanban_task_comment" Relationship="Food_Delivery_DbModel.FK_KanbanTaskComment_User" FromRole="tbl_kanban_user" ToRole="tbl_kanban_task_comment" />
+          <NavigationProperty Name="tbl_kanban_task_history" Relationship="Food_Delivery_DbModel.FK_KanbanTaskHistory_User" FromRole="tbl_kanban_user" ToRole="tbl_kanban_task_history" />
+        </EntityType>
+        <Association Name="FK_KanbanTask_AssignedTo">
+          <End Type="Food_Delivery_DbModel.tbl_kanban_user" Role="tbl_kanban_user" Multiplicity="1" />
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task" Role="tbl_kanban_task" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task">
+              <PropertyRef Name="assigned_to" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTask_CreatedBy">
+          <End Type="Food_Delivery_DbModel.tbl_kanban_user" Role="tbl_kanban_user" Multiplicity="1" />
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task" Role="tbl_kanban_task" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task">
+              <PropertyRef Name="created_by" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="tbl_kanban_task_comment">
+          <Key>
+            <PropertyRef Name="comment_id" />
+          </Key>
+          <Property Name="comment_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="task_id" Type="Int32" Nullable="false" />
+          <Property Name="user_id" Type="Int32" Nullable="false" />
+          <Property Name="comment" Type="String" Nullable="false" MaxLength="2000" FixedLength="false" Unicode="true" />
+          <Property Name="created_date" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="tbl_kanban_task" Relationship="Food_Delivery_DbModel.FK_KanbanTaskComment_Task" FromRole="tbl_kanban_task_comment" ToRole="tbl_kanban_task" />
+          <NavigationProperty Name="tbl_kanban_user" Relationship="Food_Delivery_DbModel.FK_KanbanTaskComment_User" FromRole="tbl_kanban_task_comment" ToRole="tbl_kanban_user" />
+        </EntityType>
+        <Association Name="FK_KanbanTaskComment_Task">
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task" Role="tbl_kanban_task" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task_comment" Role="tbl_kanban_task_comment" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_task">
+              <PropertyRef Name="task_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_comment">
+              <PropertyRef Name="task_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTaskComment_User">
+          <End Type="Food_Delivery_DbModel.tbl_kanban_user" Role="tbl_kanban_user" Multiplicity="1" />
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task_comment" Role="tbl_kanban_task_comment" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_comment">
+              <PropertyRef Name="user_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityType Name="tbl_kanban_task_history">
+          <Key>
+            <PropertyRef Name="history_id" />
+          </Key>
+          <Property Name="history_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="task_id" Type="Int32" Nullable="false" />
+          <Property Name="user_id" Type="Int32" Nullable="false" />
+          <Property Name="action" Type="String" Nullable="false" MaxLength="50" FixedLength="false" Unicode="true" />
+          <Property Name="old_status" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="new_status" Type="String" MaxLength="30" FixedLength="false" Unicode="true" />
+          <Property Name="created_date" Type="DateTime" Nullable="false" Precision="3" />
+          <NavigationProperty Name="tbl_kanban_task" Relationship="Food_Delivery_DbModel.FK_KanbanTaskHistory_Task" FromRole="tbl_kanban_task_history" ToRole="tbl_kanban_task" />
+          <NavigationProperty Name="tbl_kanban_user" Relationship="Food_Delivery_DbModel.FK_KanbanTaskHistory_User" FromRole="tbl_kanban_task_history" ToRole="tbl_kanban_user" />
+        </EntityType>
+        <Association Name="FK_KanbanTaskHistory_Task">
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task" Role="tbl_kanban_task" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task_history" Role="tbl_kanban_task_history" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_task">
+              <PropertyRef Name="task_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_history">
+              <PropertyRef Name="task_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_KanbanTaskHistory_User">
+          <End Type="Food_Delivery_DbModel.tbl_kanban_user" Role="tbl_kanban_user" Multiplicity="1" />
+          <End Type="Food_Delivery_DbModel.tbl_kanban_task_history" Role="tbl_kanban_task_history" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="tbl_kanban_user">
+              <PropertyRef Name="user_id" />
+            </Principal>
+            <Dependent Role="tbl_kanban_task_history">
+              <PropertyRef Name="user_id" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
       </Schema>
     </edmx:ConceptualModels>
     <!-- C-S mapping content -->
@@ -1736,6 +2049,57 @@
                 <ScalarProperty Name="trans_datetime" ColumnName="trans_datetime" />
                 <ScalarProperty Name="trans_status" ColumnName="trans_status" />
                 <ScalarProperty Name="trans_remarks" ColumnName="trans_remarks" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_kanban_task">
+            <EntityTypeMapping TypeName="Food_Delivery_DbModel.tbl_kanban_task">
+              <MappingFragment StoreEntitySet="tbl_kanban_task">
+                <ScalarProperty Name="updated_date" ColumnName="updated_date" />
+                <ScalarProperty Name="created_date" ColumnName="created_date" />
+                <ScalarProperty Name="due_date" ColumnName="due_date" />
+                <ScalarProperty Name="assigned_to" ColumnName="assigned_to" />
+                <ScalarProperty Name="created_by" ColumnName="created_by" />
+                <ScalarProperty Name="priority" ColumnName="priority" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="description" ColumnName="description" />
+                <ScalarProperty Name="title" ColumnName="title" />
+                <ScalarProperty Name="task_id" ColumnName="task_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_kanban_user">
+            <EntityTypeMapping TypeName="Food_Delivery_DbModel.tbl_kanban_user">
+              <MappingFragment StoreEntitySet="tbl_kanban_user">
+                <ScalarProperty Name="created_date" ColumnName="created_date" />
+                <ScalarProperty Name="status" ColumnName="status" />
+                <ScalarProperty Name="email" ColumnName="email" />
+                <ScalarProperty Name="user_name" ColumnName="user_name" />
+                <ScalarProperty Name="user_id" ColumnName="user_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_kanban_task_comment">
+            <EntityTypeMapping TypeName="Food_Delivery_DbModel.tbl_kanban_task_comment">
+              <MappingFragment StoreEntitySet="tbl_kanban_task_comment">
+                <ScalarProperty Name="created_date" ColumnName="created_date" />
+                <ScalarProperty Name="comment" ColumnName="comment" />
+                <ScalarProperty Name="user_id" ColumnName="user_id" />
+                <ScalarProperty Name="task_id" ColumnName="task_id" />
+                <ScalarProperty Name="comment_id" ColumnName="comment_id" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="tbl_kanban_task_history">
+            <EntityTypeMapping TypeName="Food_Delivery_DbModel.tbl_kanban_task_history">
+              <MappingFragment StoreEntitySet="tbl_kanban_task_history">
+                <ScalarProperty Name="created_date" ColumnName="created_date" />
+                <ScalarProperty Name="new_status" ColumnName="new_status" />
+                <ScalarProperty Name="old_status" ColumnName="old_status" />
+                <ScalarProperty Name="action" ColumnName="action" />
+                <ScalarProperty Name="user_id" ColumnName="user_id" />
+                <ScalarProperty Name="task_id" ColumnName="task_id" />
+                <ScalarProperty Name="history_id" ColumnName="history_id" />
               </MappingFragment>
             </EntityTypeMapping>
           </EntitySetMapping>

@@ -53,6 +53,16 @@
         <AssociationConnector Association="Food_Delivery_DbModel.FK_tbl_supplier_menu_tbl_supplier_info" ManuallyRouted="false" />
         <AssociationConnector Association="Food_Delivery_DbModel.FK_tbl_supplier_wallet_tbl_supplier_info" ManuallyRouted="false" />
         <AssociationConnector Association="Food_Delivery_DbModel.FK_tbl_transaction_info_tbl_supplier_info" ManuallyRouted="false" />
+        <EntityTypeShape EntityType="Food_Delivery_DbModel.tbl_kanban_task" Width="1.5" PointX="12.625" PointY="1" />
+        <EntityTypeShape EntityType="Food_Delivery_DbModel.tbl_kanban_user" Width="1.5" PointX="10.375" PointY="1.5" />
+        <AssociationConnector Association="Food_Delivery_DbModel.FK_KanbanTask_AssignedTo" />
+        <AssociationConnector Association="Food_Delivery_DbModel.FK_KanbanTask_CreatedBy" />
+        <EntityTypeShape EntityType="Food_Delivery_DbModel.tbl_kanban_task_comment" Width="1.5" PointX="14.875" PointY="1.625" />
+        <AssociationConnector Association="Food_Delivery_DbModel.FK_KanbanTaskComment_Task" />
+        <AssociationConnector Association="Food_Delivery_DbModel.FK_KanbanTaskComment_User" />
+        <EntityTypeShape EntityType="Food_Delivery_DbModel.tbl_kanban_task_history" Width="1.5" PointX="17.875" PointY="1.5" />
+        <AssociationConnector Association="Food_Delivery_DbModel.FK_KanbanTaskHistory_Task" />
+        <AssociationConnector Association="Food_Delivery_DbModel.FK_KanbanTaskHistory_User" />
       </Diagram>
     </edmx:Diagrams>
   </edmx:Designer>

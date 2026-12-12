@@ -25,6 +25,7 @@ import { SupplierLoginComponent } from './Auth/Suppiler/supplier-login/supplier-
 import { SupplierRegisterComponent } from './Auth/Suppiler/supplier-register/supplier-register.component';
 import { SupplierWalletComponent } from './Pages/Admin/Wallet/supplier-wallet/supplier-wallet.component';
 import { LandingFoodtypeComponent } from './_layout/landing-foodtype/landing-foodtype.component';
+import { KanbanBoardComponent } from './_layout/kanban-board/kanban-board.component';
 
 export const routes: Routes = [
 
@@ -69,5 +70,6 @@ export const routes: Routes = [
   { path: 'addEditCustomerInfo', component: AddEditCustomerInfoComponent },
   { path: 'addEditCustomerInfo/:id', component: AddEditCustomerInfoComponent },
   { path: 'custInfoList', component: CustomerInfoListComponent },
+  { path: 'kanban', component: KanbanBoardComponent },
   
   ];

@@ -46,5 +46,9 @@ namespace FoodDelivery_Backend.Data
         public virtual DbSet<tbl_supplier_type> tbl_supplier_type { get; set; }
         public virtual DbSet<tbl_supplier_wallet> tbl_supplier_wallet { get; set; }
         public virtual DbSet<tbl_transaction_info> tbl_transaction_info { get; set; }
+        public virtual DbSet<tbl_kanban_task> tbl_kanban_task { get; set; }
+        public virtual DbSet<tbl_kanban_user> tbl_kanban_user { get; set; }
+        public virtual DbSet<tbl_kanban_task_comment> tbl_kanban_task_comment { get; set; }
+        public virtual DbSet<tbl_kanban_task_history> tbl_kanban_task_history { get; set; }
     }
 }

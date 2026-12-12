@@ -253,6 +253,7 @@
     <Compile Include="Controllers\FoodTypeController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
     <Compile Include="Controllers\AdminController.cs" />
+    <Compile Include="Controllers\KanbanBoardController.cs" />
     <Compile Include="Controllers\SupplierController.cs" />
     <Compile Include="Controllers\SupplierInfoController.cs" />
     <Compile Include="Controllers\SupplierMenuController.cs" />
@@ -314,6 +315,18 @@
     <Compile Include="Data\tbl_issue_info.cs">
       <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="Data\tbl_kanban_task.cs">
+      <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\tbl_kanban_task_comment.cs">
+      <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\tbl_kanban_task_history.cs">
+      <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
+    </Compile>
+    <Compile Include="Data\tbl_kanban_user.cs">
+      <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="Data\tbl_order_breakup.cs">
       <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
     </Compile>
@@ -347,7 +360,9 @@
     <Compile Include="Models\CustomerType.cs" />
     <Compile Include="Models\FoodInfoModel.cs" />
     <Compile Include="Models\FoodTypeModel.cs" />
+    <Compile Include="Models\KanbanTaskModel.cs" />
     <Compile Include="Models\ResponseModel\AdminInfoResponse.cs" />
+    <Compile Include="Models\ResponseModel\KanbanTaskResponse.cs" />
     <Compile Include="Models\ResponseModel\LoginResponse.cs" />
     <Compile Include="Models\ResponseModel\GenericResponse.cs" />
     <Compile Include="Models\SupplierFoodTypeInfo.cs" />
@@ -359,6 +374,7 @@
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="Data\KanbanHistoryComments.sql" />
     <Content Include="Areas\HelpPage\HelpPage.css" />
     <Content Include="Content\bootstrap-theme.css" />
     <Content Include="Content\bootstrap-theme.min.css" />
@@ -435,6 +451,7 @@
     <Folder Include="Views\Agent\" />
     <Folder Include="Views\CustomerInfo\" />
     <Folder Include="Views\FoodType\" />
+    <Folder Include="Views\KanbanBoard\" />
     <Folder Include="Views\Supplier\" />
   </ItemGroup>
   <ItemGroup>
