@@ -1,8 +1,9 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { catchError, map, Observable } from 'rxjs';
+import { catchError, map, Observable, throwError } from 'rxjs';
 import { loginModel } from '../../Models/login';
 import { registerModel } from '../../Models/register';
+import { foodTypeModel } from '../../Models/foodType';
 
 
 @Injectable({
@@ -12,7 +13,7 @@ export class FoodService {
 
   constructor(private http: HttpClient) { }
 //Supplier type methods:
-  getFoodTypes() {
+  getFoodTypes(): Observable<foodTypeModel[]> {
     const httpHeader = new HttpHeaders({
       'Content-Type': 'application/json',
       'Access-Control-Allow-Origin': 'true'
@@ -23,11 +24,24 @@ export class FoodService {
         return d;
       }),
       catchError((err) => {
-        console.log(err);
-        return err;
+        console.error(err);
+        return throwError(() => err);
       })
     );
 
+  }
+  getTop4FoodTypes(): Observable<foodTypeModel[]> {
+    const httpHeader = new HttpHeaders({
+      'Content-Type': 'application/json',
+      'Access-Control-Allow-Origin': 'true'
+    });
+
+    return this.http.get<foodTypeModel[]>('https://localhost:44369/api/FoodType/GetTop4FoodTypes', { headers: httpHeader }).pipe(
+      catchError((err) => {
+        console.error(err);
+        return throwError(() => err);
+      })
+    );
   }
   getFoodTypebyId(id:string) {
     const httpHeader = new HttpHeaders({

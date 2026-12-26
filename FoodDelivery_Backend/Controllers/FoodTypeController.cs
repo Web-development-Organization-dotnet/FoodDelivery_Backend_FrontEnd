@@ -216,6 +216,43 @@ namespace FoodDelivery_Backend.Controllers
             }
 
         }
+
+        [HttpGet]
+        [ActionName("GetTop4FoodTypes")]
+        public async Task<IHttpActionResult> GetTopFoodTypes()
+        {
+            try
+            {
+                var resultModel = await db_obj.tbl_food_type
+                    .OrderBy(f => f.food_type_cd)
+                    .Take(4)
+                    .Select(f => new FoodTypeModel
+                    {
+                        food_type_cd = f.food_type_cd,
+                        food_type = f.food_type,
+                        type_desc = f.type_desc,
+                        food_category = f.food_category
+                    })
+                    .ToListAsync();
+
+                if (!resultModel.Any())
+                {
+                    return BadRequest("Food Type not found!");
+                }
+
+                return Ok(resultModel);
+            }
+            catch (Exception e)
+            {
+                return Content(HttpStatusCode.BadRequest, new ErrorResponse
+                {
+                    stackTrace = e.StackTrace,
+                    originalExceptionMessage = e.Message,
+                    message = "Exception Occurred",
+                    innerException = e.InnerException?.ToString()
+                });
+            }
+        }
     }
 
 }

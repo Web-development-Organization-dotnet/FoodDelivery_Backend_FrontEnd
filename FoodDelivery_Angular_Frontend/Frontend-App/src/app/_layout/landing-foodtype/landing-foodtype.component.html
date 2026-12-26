@@ -58,7 +58,7 @@
 
               <div class="filter-group">
                 <h6>Cuisine</h6>
-                <label><input type="checkbox" checked> Pizza</label>
+                <label><input type="checkbox" checked> {{ searchTerm }}</label>
                 <label><input type="checkbox"> Italian</label>
                 <label><input type="checkbox"> Veg only</label>
                 <label><input type="checkbox"> Family meals</label>
@@ -74,6 +74,7 @@
           </aside>
 
           <div class="col-lg-9">
+            <p *ngIf="foodTypeLoadError" role="alert">{{ foodTypeLoadError }}</p>
             <div class="restaurant-list">
               <article *ngFor="let restaurant of supplierByFoodTypeModel" class="restaurant-card">
                 <div class="restaurant-image-wrap">

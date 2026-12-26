@@ -348,6 +348,9 @@
     <Compile Include="Data\tbl_transaction_info.cs">
       <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
     </Compile>
+    <Compile Include="Data\VU_Supplier_FoodType_Info.cs">
+      <DependentUpon>Food_Delivery_DbEntityModel.tt</DependentUpon>
+    </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>

@@ -50,5 +50,6 @@ namespace FoodDelivery_Backend.Data
         public virtual DbSet<tbl_kanban_user> tbl_kanban_user { get; set; }
         public virtual DbSet<tbl_kanban_task_comment> tbl_kanban_task_comment { get; set; }
         public virtual DbSet<tbl_kanban_task_history> tbl_kanban_task_history { get; set; }
+        public virtual DbSet<VU_Supplier_FoodType_Info> VU_Supplier_FoodType_Info { get; set; }
     }
 }

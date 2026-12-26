@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { catchError, map, Observable } from 'rxjs';
+import { catchError, map, Observable, throwError } from 'rxjs';
 import { loginModel } from '../../Models/login';
 import { registerModel } from '../../Models/register';
 
@@ -22,8 +22,8 @@ getSupplierByFoodType(id:string) {
         return d;
       }),
       catchError((err) => {
-        console.log(err);
-        return err;
+        console.error(err);
+        return throwError(() => err);
       })
     );
 
