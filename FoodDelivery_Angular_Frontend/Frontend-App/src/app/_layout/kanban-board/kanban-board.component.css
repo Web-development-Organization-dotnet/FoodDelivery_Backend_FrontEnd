@@ -577,6 +577,13 @@
   overflow-wrap: anywhere;
 }
 
+.task-description-input {
+  min-height: 96px;
+  max-height: 360px;
+  resize: vertical;
+  overflow-y: auto;
+}
+
 .task-activity-section {
   margin-top: 22px;
 }
